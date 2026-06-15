@@ -1,0 +1,9 @@
+# secrets
+.env
+
+# private working notes, not for the public repo
+reference/
+
+# python
+__pycache__/
+*.pyc
