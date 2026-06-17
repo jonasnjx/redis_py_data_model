@@ -22,6 +22,15 @@ MENU = """
 """
 
 
+def read_sku():
+    # prepend the SKU- prefix if the user did not type it, so stored and
+    # displayed skus are consistent (e.g. "red" -> "SKU-red")
+    sku = input("sku: ").strip()
+    if not sku.startswith("SKU-"):
+        sku = "SKU-" + sku
+    return sku
+
+
 def show_cart(r, user_id):
     items = cart.view_cart(r, user_id)
     if not items:
@@ -41,17 +50,23 @@ def main():
         choice = input("choose: ").strip()
 
         if choice == "1":
-            sku = input("sku: ").strip()
-            qty = int(input("qty (default 1): ").strip() or "1")
-            cart.add_item(r, user_id, sku, qty)
-            show_cart(r, user_id)
+            sku = read_sku()
+            try:
+                qty = int(input("qty (default 1): ").strip() or "1")
+                cart.add_item(r, user_id, sku, qty)
+                show_cart(r, user_id)
+            except ValueError:
+                print("  not added or modified because quantity is outside range")
         elif choice == "2":
-            sku = input("sku: ").strip()
-            qty = int(input("qty: ").strip())
-            cart.set_quantity(r, user_id, sku, qty)
-            show_cart(r, user_id)
+            sku = read_sku()
+            try:
+                qty = int(input("qty: ").strip())
+                cart.set_quantity(r, user_id, sku, qty)
+                show_cart(r, user_id)
+            except ValueError:
+                print("  not added or modified because quantity is outside range")
         elif choice == "3":
-            sku = input("sku: ").strip()
+            sku = read_sku()
             cart.remove_item(r, user_id, sku)
             show_cart(r, user_id)
         elif choice == "4":

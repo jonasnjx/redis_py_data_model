@@ -21,7 +21,10 @@ def cart_key(user_id):
 def add_item(r, user_id, sku, qty=1):
     """
     add qty of a sku to the cart, creating the line or increasing it.
+    qty must be positive, otherwise raises ValueError.
     """
+    if qty < 1:
+        raise ValueError("quantity is outside range")
     # hincrby is atomic, so concurrent adds cannot lose a count
     r.hincrby(cart_key(user_id), sku, qty)
     _refresh_ttl(r, user_id)
@@ -29,11 +32,11 @@ def add_item(r, user_id, sku, qty=1):
 
 def set_quantity(r, user_id, sku, qty):
     """
-    set an exact quantity for a sku. a quantity of 0 or less removes the line.
+    set an exact quantity for a sku. qty must be positive, otherwise raises
+    ValueError. to remove an item, use remove_item.
     """
-    if qty <= 0:
-        r.hdel(cart_key(user_id), sku)
-        return
+    if qty < 1:
+        raise ValueError("quantity is outside range")
     r.hset(cart_key(user_id), sku, qty)
     _refresh_ttl(r, user_id)
 
